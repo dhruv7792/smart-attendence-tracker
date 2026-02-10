@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Tracker | Dark Mode</title>
+
+    <style>
+        :root {
+            --bg: #0f1220;
+            --card: #171a2f;
+            --accent: #6c8cff;
+            --success: #2dd4bf;
+            --warning: #facc15;
+            --danger: #fb7185;
+            --text: #e5e7eb;
+            --muted: #9ca3af;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: "Inter", "Segoe UI", sans-serif;
+        }
+
+        /* Header */
+        .header {
+            padding: 25px 40px;
+            border-bottom: 1px solid #1f2340;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 26px;
+            color: var(--accent);
+        }
+
+        .header span {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        /* Layout */
+        .container {
+            padding: 30px 40px;
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 30px;
+        }
+
+        /* Card */
+        .card {
+            background: linear-gradient(145deg, #181c3a, #12152b);
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+        }
+
+        .card h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: var(--accent);
+        }
+
+        /* Form */
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 12px;
+            background: #0f1220;
+            border: 1px solid #2a2f5a;
+            border-radius: 10px;
+            color: var(--text);
+            outline: none;
+        }
+
+        input::placeholder {
+            color: var(--muted);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #6c8cff, #8b5cf6);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            color: var(--muted);
+            font-size: 13px;
+            text-align: left;
+            padding: 12px 10px;
+            border-bottom: 1px solid #2a2f5a;
+        }
+
+        td {
+            padding: 14px 10px;
+            border-bottom: 1px solid #1f2340;
+        }
+
+        tr:hover {
+            background: rgba(108, 140, 255, 0.06);
+        }
+
+        /* Badges */
+        .badge {
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .ok {
+            background: rgba(45, 212, 191, 0.15);
+            color: var(--success);
+        }
+
+        .warn {
+            background: rgba(250, 204, 21, 0.15);
+            color: var(--warning);
+        }
+
+        .good {
+            background: rgba(45, 212, 191, 0.15);
+            color: var(--success);
+        }
+
+        .average {
+            background: rgba(250, 204, 21, 0.15);
+            color: var(--warning);
+        }
+
+        .poor {
+            background: rgba(251, 113, 133, 0.15);
+            color: var(--danger);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        @media (max-width: 900px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+    <h1>Smart Attendance & Performance Tracker</h1>
+    <span>AI-Assisted Academic Monitoring System</span>
+</div>
+
+<!-- MAIN -->
+<div class="container">
+
+    <!-- FORM -->
+    <div class="card">
+        <h3>Add Student Data</h3>
+        <form method="POST">
+            {% csrf_token %}
+            <input type="text" name="roll_no" placeholder="Roll Number" required>
+            <input type="text" name="name" placeholder="Student Name" required>
+            <input type="number" name="semester" placeholder="Semester" required>
+            <input type="number" name="total_classes" placeholder="Total Classes" required>
+            <input type="number" name="attended_classes" placeholder="Attended Classes" required>
+            <input type="number" name="marks" placeholder="Marks" required>
+            <button type="submit">Save Student</button>
+        </form>
+    </div>
+
+    <!-- TABLE -->
+    <div class="card">
+        <h3>Student Overview</h3>
+
+        <table>
+            <tr>
+                <th>Roll</th>
+                <th>Name</th>
+                <th>Sem</th>
+                <th>Attendance</th>
+                <th>Status</th>
+                <th>Marks</th>
+                <th>Performance</th>
+            </tr>
+
+            {% for item in data %}
+            <tr>
+                <td>{{ item.student.roll_no }}</td>
+                <td>{{ item.student.name }}</td>
+                <td>{{ item.student.semester }}</td>
+                <td>{{ item.attendance|floatformat:1 }}%</td>
+
+                <td>
+                    {% if item.attendance < 75 %}
+                        <span class="badge warn">Shortage</span>
+                    {% else %}
+                        <span class="badge ok">Eligible</span>
+                    {% endif %}
+                </td>
+
+                <td>{{ item.marks }}</td>
+
+                <td>
+                    {% if item.remark == "Good" %}
+                        <span class="badge good">Good</span>
+                    {% elif item.remark == "Average" %}
+                        <span class="badge average">Average</span>
+                    {% else %}
+                        <span class="badge poor">Needs Improvement</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+    © AI-Assisted Smart Tracker | Dark Mode Dashboard
+</div>
+
+</body>
+</html>
